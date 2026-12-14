@@ -550,10 +550,12 @@ function HeroMedia({ media, isVideo, title, heightClass }) {
   }
   return (
     <div className="relative border-y border-black bg-white">
+      {/* Image hero fills the full column width at its natural ratio — no
+          letterboxing, no cropping. The section height follows the image. */}
       <img
         src={url}
         alt={title || ""}
-        className={`block w-full ${heightClass} object-contain bg-white`}
+        className="block w-full h-auto object-contain bg-white"
         loading="lazy"
       />
     </div>
