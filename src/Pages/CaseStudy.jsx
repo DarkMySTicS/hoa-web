@@ -655,7 +655,21 @@ function EditorialBlock({ block }) {
 
 /* ──────────────────────────────────────────────────────────
    Gallery — horizontal scroll with 1/2/3-up layouts
+
+   Media is laid out by its own orientation instead of being letterboxed
+   inside a fixed-height card:
+   • landscape (16:9 etc.) runs the full width at its natural ratio, so it
+     fits edge-to-edge with no top/bottom bars and no crop;
+   • portrait (9:16 etc.) gets a card whose width matches the aspect at the
+     shared media height, so the cards sit flush against the left edge and
+     stack tightly instead of floating in the middle of wide empty cards.
    ────────────────────────────────────────────────────────── */
+const mediaAspect = (media) => {
+  const w = Number(media?.w);
+  const h = Number(media?.h);
+  return w > 0 && h > 0 ? w / h : null;
+};
+
 function GalleryBlock({ block }) {
   const items = (block.items || []).filter((it) => it?.media);
   const scrollerRef = useRef(null);
@@ -698,21 +712,42 @@ function GalleryBlock({ block }) {
 
   return (
     <div className="relative border-t border-black overflow-hidden group">
+      {/* Shared media height for portrait cards. Width is derived from each
+          item's own aspect ratio so the card hugs the image exactly. */}
+      <style>{`
+        .cs-gallery-scroller { --cs-gallery-h: 18rem; }
+        @media (min-width: 640px) { .cs-gallery-scroller { --cs-gallery-h: 20rem; } }
+        @media (min-width: 768px) { .cs-gallery-scroller { --cs-gallery-h: 22rem; } }
+        @media (min-width: 1024px) { .cs-gallery-scroller { --cs-gallery-h: 26.25rem; } }
+      `}</style>
       <div
         ref={scrollerRef}
-        className="flex overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar"
+        className="cs-gallery-scroller flex items-start overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar"
       >
         {items.map((it, i) => {
           const isVideo = it.media?.kind === "video";
-          const url = mediaUrl(it.media, { w: 1200 });
-          const className =
-            "block w-full h-56 sm:h-64 md:h-80 lg:h-[420px] object-contain";
+          const url = mediaUrl(it.media, { w: 1600 });
+          const aspect = mediaAspect(it.media);
+          const isLandscape = aspect != null && aspect >= 1;
+          const isPortrait = aspect != null && aspect < 1;
+          // Portrait: card width follows the media aspect at the shared
+          // height, so images stack flush-left with no letterboxing.
+          // Landscape: full width, natural height (fit, no bars, no crop).
+          const figureStyle = isPortrait
+            ? { width: `calc(var(--cs-gallery-h) * ${aspect})` }
+            : undefined;
+          const className = isLandscape
+            ? "block w-full h-auto object-contain"
+            : isPortrait
+              ? "block w-full h-[var(--cs-gallery-h)] object-contain"
+              : "block w-full h-72 sm:h-80 md:h-88 lg:h-[420px] object-contain";
           return (
             <figure
               key={it.id || i}
+              style={figureStyle}
               className={[
                 "shrink-0 snap-start bg-white",
-                widthClass,
+                isPortrait ? "" : isLandscape ? "w-full" : widthClass,
                 i < items.length - 1 ? "border-r border-black" : "",
               ].join(" ")}
             >
