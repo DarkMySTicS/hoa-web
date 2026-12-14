@@ -63,7 +63,7 @@ const CaseStudyStatic = () => {
                 <img
                   src="https://mooders.net/wp-content/uploads/2024/02/urwerk-ur220-sound-design.jpg"
                   alt="URWERK UR 220 video poster"
-                  className="block w-full h-[260px] md:h-[520px] object-cover bg-white"
+                  className="block w-full h-[260px] md:h-[520px] object-contain bg-white"
                   loading="lazy"
                 />
 
@@ -109,7 +109,7 @@ const CaseStudyStatic = () => {
             <img
               src="https://mooders.net/wp-content/uploads/2024/02/Capture-decran-2024-05-02-a-16.15-scaled-e1714660268550-1200x659.jpg"
               alt="UR 220 cover"
-              className="block w-full h-[170px] object-cover"
+              className="block w-full h-[170px] object-contain"
               loading="eager"
             />
 
@@ -177,7 +177,7 @@ const CaseStudyStatic = () => {
                   <img
                     src="https://mooders.net/wp-content/uploads/2024/02/urwerk-ur220-sound-design.jpg"
                     alt="URWERK UR 220 video poster"
-                    className="block w-full h-[520px] object-cover bg-white"
+                    className="block w-full h-[520px] object-contain bg-white"
                     loading="eager"
                   />
 
@@ -282,7 +282,7 @@ const CaseStudyStatic = () => {
             <img
               src="https://images.unsplash.com/photo-1547996160-81dfa63595aa?w=900&h=600&fit=crop"
               alt="UR210 falcon — folded form resting on rocky outcrop"
-              className="block w-full h-56 sm:h-64 md:h-80 lg:h-[420px] object-cover"
+              className="block w-full h-56 sm:h-64 md:h-80 lg:h-[420px] object-contain"
               loading="lazy"
             />
           </figure>
@@ -290,7 +290,7 @@ const CaseStudyStatic = () => {
             <img
               src="https://images.unsplash.com/photo-1620625515032-6ed0c1790c75?w=900&h=600&fit=crop"
               alt="UR220 falcon — wings unfurled, mid-transformation"
-              className="block w-full h-56 sm:h-64 md:h-80 lg:h-[420px] object-cover"
+              className="block w-full h-56 sm:h-64 md:h-80 lg:h-[420px] object-contain"
               loading="lazy"
             />
           </figure>
@@ -332,7 +332,7 @@ const CaseStudyStatic = () => {
             <img
               src="https://images.unsplash.com/photo-1495856458515-0637185db551?w=900&h=600&fit=crop"
               alt="UR220 falcon — wing detail"
-              className="block w-full h-56 sm:h-64 md:h-80 lg:h-[420px] object-cover"
+              className="block w-full h-56 sm:h-64 md:h-80 lg:h-[420px] object-contain"
               loading="lazy"
             />
           </figure>
@@ -340,7 +340,7 @@ const CaseStudyStatic = () => {
             <img
               src="https://images.unsplash.com/photo-1518895949257-7621c3c786d7?w=900&h=600&fit=crop"
               alt="UR220 falcon — head detail"
-              className="block w-full h-56 sm:h-64 md:h-80 lg:h-[420px] object-cover"
+              className="block w-full h-56 sm:h-64 md:h-80 lg:h-[420px] object-contain"
               loading="lazy"
             />
           </figure>
@@ -462,7 +462,7 @@ const CaseStudyStatic = () => {
               <img
                 src="https://images.unsplash.com/photo-1524805444758-089113d48a6d?w=1200&h=1400&fit=crop"
                 alt="Hermès Carré — next case study"
-                className="block w-full h-64 sm:h-80 md:absolute md:inset-0 md:h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                className="block w-full h-64 sm:h-80 md:absolute md:inset-0 md:h-full object-contain"
                 loading="lazy"
               />
             </div>

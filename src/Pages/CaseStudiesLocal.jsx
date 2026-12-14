@@ -940,14 +940,14 @@ const CaseStudiesFull = () => {
                     loop
                     playsInline
                     preload="metadata"
-                    className="absolute inset-0 w-full h-full object-cover"
+                    className="absolute inset-0 w-full h-full object-contain"
                     draggable="false"
                   />
                 ) : (
                   <img
                     src={study.image}
                     alt={study.title}
-                    className="absolute inset-0 w-full h-full object-cover"
+                    className="absolute inset-0 w-full h-full object-contain"
                     draggable="false"
                     loading="eager"
                     crossOrigin="anonymous"

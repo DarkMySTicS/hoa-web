@@ -213,7 +213,7 @@ function RichTextBlock({ block }) {
     <div className="border-t border-black px-4 sm:px-6 md:px-10 py-12 md:py-20 bg-white">
       <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10">
         {block.heading ? (
-          <h3 className="md:col-span-4 text-[10px] sm:text-[11px] tracking-[0.3em] uppercase font-[helve] text-black">
+          <h3 className="md:col-span-4 text-2xl lg:text-3xl leading-[1.15] tracking-tight font-[sectra] italic text-black">
             {block.heading}
           </h3>
         ) : (
@@ -236,7 +236,7 @@ function TwoColTextBlock({ block }) {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-20">
         <div>
           {block.leftHeading ? (
-            <h3 className="text-[10px] sm:text-[11px] tracking-[0.3em] uppercase font-[helve] text-black mb-6">
+            <h3 className="text-2xl lg:text-3xl leading-[1.15] tracking-tight font-[sectra] italic text-black mb-6">
               {block.leftHeading}
             </h3>
           ) : null}
@@ -244,7 +244,7 @@ function TwoColTextBlock({ block }) {
         </div>
         <div>
           {block.rightHeading ? (
-            <h3 className="text-[10px] sm:text-[11px] tracking-[0.3em] uppercase font-[helve] text-black mb-6">
+            <h3 className="text-2xl lg:text-3xl leading-[1.15] tracking-tight font-[sectra] italic text-black mb-6">
               {block.rightHeading}
             </h3>
           ) : null}
@@ -379,7 +379,7 @@ function HeroSidebarDesktop({ block, study }) {
       <CoverMedia
         media={coverMedia}
         alt=""
-        className="block w-full h-[200px] object-cover shrink-0"
+        className="block w-full h-[200px] object-contain shrink-0"
       />
 
       {block.title ? (
@@ -446,7 +446,7 @@ function HeroMainDesktop({ block, study }) {
       ) : null}
       {client ? (
         <div className="border-t border-black px-4 sm:px-6 md:px-10 py-8">
-          <h2 className="text-5xl md:text-6xl lg:text-7xl font-[helve] tracking-tight text-black uppercase leading-none">
+          <h2 className="text-5xl md:text-6xl lg:text-7xl font-[sectra] italic tracking-tight text-black leading-none">
             {client}
           </h2>
         </div>
@@ -527,52 +527,24 @@ function CoverMedia({ media, alt, className }) {
 }
 
 function HeroMedia({ media, isVideo, title, heightClass }) {
-  const videoRef = useRef(null);
-  const [playing, setPlaying] = useState(false);
-
   if (!media) return null;
   const url = mediaUrl(media, { w: 1600 });
 
   if (isVideo) {
-    const startPlayback = () => {
-      const v = videoRef.current;
-      setPlaying(true);
-      if (v) {
-        v.muted = false;
-        v.controls = true;
-        v.loop = false;
-        v.currentTime = 0;
-        const p = v.play();
-        if (p && typeof p.catch === "function") p.catch(() => {});
-      }
-    };
-
     return (
-      <div className="relative border-y border-black bg-white">
-        {/* One element across both states — no remount-on-click race that could
-            leave the play-button overlay visible while React swaps videos. */}
+      <div className="relative border-y border-black bg-black">
+        {/* Native player controls (play/pause, mute, volume, seek, fullscreen).
+            Starts muted so browsers allow autoplay; keeps looping throughout. */}
         <video
-          ref={videoRef}
           src={url}
-          muted={!playing}
-          loop={!playing}
-          autoPlay={!playing}
-          controls={playing}
+          muted
+          autoPlay
+          loop
+          controls
           playsInline
           preload="metadata"
-          onPlay={() => setPlaying(true)}
-          className={`block w-full ${heightClass} ${playing ? "object-contain bg-black" : "object-cover bg-white"}`}
+          className={`block w-full ${heightClass} object-contain bg-black`}
         />
-        {!playing && (
-          <button
-            type="button"
-            aria-label="Play video"
-            onClick={startPlayback}
-            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 md:w-20 md:h-20 rounded-full bg-white/95 border border-black/20 grid place-items-center shadow-[0_10px_30px_rgba(0,0,0,0.25)] transition-transform duration-300 hover:scale-[1.03] active:scale-[0.99]"
-          >
-            <span className="block w-0 h-0 ml-0.5 border-y-8 border-y-transparent border-l-12 border-l-black md:border-y-[9px] md:border-l-14" />
-          </button>
-        )}
       </div>
     );
   }
@@ -581,7 +553,7 @@ function HeroMedia({ media, isVideo, title, heightClass }) {
       <img
         src={url}
         alt={title || ""}
-        className={`block w-full ${heightClass} object-cover bg-white`}
+        className={`block w-full ${heightClass} object-contain bg-white`}
         loading="lazy"
       />
     </div>
@@ -732,7 +704,7 @@ function GalleryBlock({ block }) {
           const isVideo = it.media?.kind === "video";
           const url = mediaUrl(it.media, { w: 1200 });
           const className =
-            "block w-full h-56 sm:h-64 md:h-80 lg:h-[420px] object-cover";
+            "block w-full h-56 sm:h-64 md:h-80 lg:h-[420px] object-contain";
           return (
             <figure
               key={it.id || i}
@@ -748,9 +720,10 @@ function GalleryBlock({ block }) {
                   autoPlay
                   muted
                   loop
+                  controls
                   playsInline
                   preload="metadata"
-                  className={className}
+                  className={`${className} bg-black`}
                 />
               ) : (
                 <img
@@ -960,7 +933,7 @@ function NextCaseStudyBlock({ next, index }) {
             <img
               src={img}
               alt={next.title}
-              className="block w-full h-64 sm:h-80 md:absolute md:inset-0 md:h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+              className="block w-full h-64 sm:h-80 md:absolute md:inset-0 md:h-full object-contain"
               loading="lazy"
             />
           ) : null}
