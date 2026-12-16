@@ -712,13 +712,18 @@ function GalleryBlock({ block }) {
 
   return (
     <div className="relative border-t border-black overflow-hidden group">
-      {/* Shared media height for portrait cards. Width is derived from each
-          item's own aspect ratio so the card hugs the image exactly. */}
+      {/* Portrait cards keep the layout's own width on phones and render at
+          their natural ratio, so they fill the column instead of letterboxing.
+          From 640px up the strip pins a shared height and derives each card
+          width from its aspect, packing cards flush-left. */}
       <style>{`
-        .cs-gallery-scroller { --cs-gallery-h: 18rem; }
-        @media (min-width: 640px) { .cs-gallery-scroller { --cs-gallery-h: 20rem; } }
-        @media (min-width: 768px) { .cs-gallery-scroller { --cs-gallery-h: 22rem; } }
-        @media (min-width: 1024px) { .cs-gallery-scroller { --cs-gallery-h: 26.25rem; } }
+        .cs-gallery-portrait { --ar: 0.75; }
+        .cs-gallery-media-portrait { aspect-ratio: var(--ar); }
+        @media (min-width: 640px) {
+          .cs-gallery-scroller { --cs-gallery-h: 26.25rem; }
+          .cs-gallery-portrait { width: calc(var(--cs-gallery-h) * var(--ar)) !important; }
+          .cs-gallery-media-portrait { height: var(--cs-gallery-h); }
+        }
       `}</style>
       <div
         ref={scrollerRef}
@@ -730,16 +735,15 @@ function GalleryBlock({ block }) {
           const aspect = mediaAspect(it.media);
           const isLandscape = aspect != null && aspect >= 1;
           const isPortrait = aspect != null && aspect < 1;
-          // Portrait: card width follows the media aspect at the shared
-          // height, so images stack flush-left with no letterboxing.
+          // Portrait: card keeps the layout width on phones and fills its
+          // media box at the natural ratio; from 640px up the card width is
+          // derived from the shared height so cards pack flush-left.
           // Landscape: full width, natural height (fit, no bars, no crop).
-          const figureStyle = isPortrait
-            ? { width: `calc(var(--cs-gallery-h) * ${aspect})` }
-            : undefined;
+          const figureStyle = isPortrait ? { "--ar": aspect } : undefined;
           const className = isLandscape
             ? "block w-full h-auto object-contain"
             : isPortrait
-              ? "block w-full h-[var(--cs-gallery-h)] object-contain"
+              ? "cs-gallery-media-portrait block w-full object-contain"
               : "block w-full h-72 sm:h-80 md:h-88 lg:h-[420px] object-contain";
           return (
             <figure
@@ -747,7 +751,11 @@ function GalleryBlock({ block }) {
               style={figureStyle}
               className={[
                 "shrink-0 snap-start bg-white",
-                isPortrait ? "" : isLandscape ? "w-full" : widthClass,
+                isPortrait
+                  ? `cs-gallery-portrait ${widthClass}`
+                  : isLandscape
+                    ? "w-full"
+                    : widthClass,
                 i < items.length - 1 ? "border-r border-black" : "",
               ].join(" ")}
             >
