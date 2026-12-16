@@ -660,9 +660,9 @@ function EditorialBlock({ block }) {
    inside a fixed-height card:
    • landscape (16:9 etc.) runs the full width at its natural ratio, so it
      fits edge-to-edge with no top/bottom bars and no crop;
-   • portrait (9:16 etc.) gets a card whose width matches the aspect at the
-     shared media height, so the cards sit flush against the left edge and
-     stack tightly instead of floating in the middle of wide empty cards.
+   • portrait (9:16 etc.) takes an exact column share (1 / 1/2 / 1/3) at its
+     natural ratio, so the cards fill the row and sit flush against the left
+     edge instead of floating in the middle of wide empty cards.
    ────────────────────────────────────────────────────────── */
 const mediaAspect = (media) => {
   const w = Number(media?.w);
@@ -684,12 +684,21 @@ function GalleryBlock({ block }) {
   };
 
   useEffect(() => {
-    updateArrows();
     const el = scrollerRef.current;
     if (!el) return;
+    updateArrows();
+    // Cards are sized by CSS/aspect-ratio, so the overflow can settle a frame
+    // later (fonts, lazy media, responsive breakpoints). Watch sizes instead
+    // of only listening for scroll/resize so the arrows never stay dead.
+    const ro = new ResizeObserver(updateArrows);
+    ro.observe(el);
+    Array.from(el.children).forEach((child) => ro.observe(child));
+    const raf = requestAnimationFrame(updateArrows);
     el.addEventListener("scroll", updateArrows, { passive: true });
     window.addEventListener("resize", updateArrows);
     return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
       el.removeEventListener("scroll", updateArrows);
       window.removeEventListener("resize", updateArrows);
     };
@@ -704,25 +713,46 @@ function GalleryBlock({ block }) {
         ? "w-[92%] sm:w-[85%] md:w-[75%]"
         : "w-[85%] sm:w-1/2";
 
+  // From 640px up the gallery honours the chosen column count exactly:
+  // single = one card across, two = halves, three = thirds. Cards keep their
+  // natural ratio, so a narrow 9:16 clip fills its third instead of sitting
+  // in a wide empty card.
+  const colsClass =
+    block.layout === "3col"
+      ? "cs-col-3"
+      : block.layout === "2col"
+        ? "cs-col-2"
+        : "cs-col-1";
+
   const scrollBy = (dir) => {
     const el = scrollerRef.current;
     if (!el) return;
     el.scrollBy({ left: dir * el.clientWidth * 0.9, behavior: "smooth" });
   };
 
+  const hasVideo = items.some((it) => it.media?.kind === "video");
+  const showArrows = items.length > 1 && (hasVideo || canLeft || canRight);
+
   return (
     <div className="relative border-t border-black overflow-hidden group">
-      {/* Portrait cards keep the layout's own width on phones and render at
-          their natural ratio, so they fill the column instead of letterboxing.
-          From 640px up the strip pins a shared height and derives each card
-          width from its aspect, packing cards flush-left. */}
+      {/* Ratios: landscape media always runs the full width of the strip at
+          its natural ratio, so 16:9 sits edge-to-edge with no bars. Portrait
+          media takes an exact share of the strip (1 / 1/2 / 1/3) at its own
+          aspect, so cards fill the row and pack flush-left instead of floating
+          in empty tiles. A lone portrait keeps a portrait-sized card. */}
       <style>{`
+        .cs-gallery-solo { --ar: 0.75; }
         .cs-gallery-portrait { --ar: 0.75; }
-        .cs-gallery-media-portrait { aspect-ratio: var(--ar); }
+        .cs-gallery-solo-media,
+        .cs-gallery-media { aspect-ratio: var(--ar); }
         @media (min-width: 640px) {
-          .cs-gallery-scroller { --cs-gallery-h: 26.25rem; }
-          .cs-gallery-portrait { width: calc(var(--cs-gallery-h) * var(--ar)) !important; }
-          .cs-gallery-media-portrait { height: var(--cs-gallery-h); }
+          .cs-gallery-solo { width: calc(26.25rem * var(--ar)) !important; }
+          .cs-col-2.cs-gallery-portrait { width: 50% !important; }
+          .cs-col-3.cs-gallery-portrait { width: 33.3333% !important; }
+          .cs-col-1.cs-gallery-portrait {
+            width: calc(26.25rem * var(--ar)) !important;
+            max-width: 100%;
+          }
         }
       `}</style>
       <div
@@ -735,15 +765,16 @@ function GalleryBlock({ block }) {
           const aspect = mediaAspect(it.media);
           const isLandscape = aspect != null && aspect >= 1;
           const isPortrait = aspect != null && aspect < 1;
-          // Portrait: card keeps the layout width on phones and fills its
-          // media box at the natural ratio; from 640px up the card width is
-          // derived from the shared height so cards pack flush-left.
-          // Landscape: full width, natural height (fit, no bars, no crop).
-          const figureStyle = isPortrait ? { "--ar": aspect } : undefined;
-          const className = isLandscape
-            ? "block w-full h-auto object-contain"
-            : isPortrait
-              ? "cs-gallery-media-portrait block w-full object-contain"
+          const isSoloPortrait = isPortrait && items.length === 1;
+          // Solo portrait keeps a portrait-sized card; landscape spans the full
+          // strip; other portraits take their exact column share. Every media
+          // box reserves its natural ratio up front, so nothing is cropped,
+          // barred, or left with a collapsed height while it loads.
+          const figureStyle = aspect != null ? { "--ar": aspect } : undefined;
+          const className = isSoloPortrait
+            ? "cs-gallery-solo-media block w-full object-contain"
+            : aspect != null
+              ? "cs-gallery-media block w-full h-auto object-contain"
               : "block w-full h-72 sm:h-80 md:h-88 lg:h-[420px] object-contain";
           return (
             <figure
@@ -751,11 +782,13 @@ function GalleryBlock({ block }) {
               style={figureStyle}
               className={[
                 "shrink-0 snap-start bg-white",
-                isPortrait
-                  ? `cs-gallery-portrait ${widthClass}`
-                  : isLandscape
-                    ? "w-full"
-                    : widthClass,
+                isSoloPortrait
+                  ? `cs-gallery-solo ${widthClass}`
+                  : isPortrait
+                    ? `cs-gallery-portrait ${widthClass} ${colsClass}`
+                    : isLandscape
+                      ? "w-full"
+                      : widthClass,
                 i < items.length - 1 ? "border-r border-black" : "",
               ].join(" ")}
             >
@@ -783,10 +816,10 @@ function GalleryBlock({ block }) {
         })}
       </div>
 
-      {/* Paired arrows below the gallery. Shown on every viewport when there
-          are more than 3 items — matches the mobile arrow style so the same
-          left/right control exists at all sizes. */}
-      {items.length > 3 && (
+      {/* Paired arrows below scrollable galleries and the video strip, so the
+          same left/right control is available at all sizes. They dim/disable
+          automatically when the strip already fits. */}
+      {showArrows && (
         <div className="flex justify-end gap-3 px-4 py-3 border-t border-black/10 bg-white">
           <button
             type="button"
